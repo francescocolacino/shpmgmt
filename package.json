@@ -1,0 +1,62 @@
+{
+  "name": "shop-management",
+  "version": "1.0.0",
+  "description": "Complete web application for online shop organizational management",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "type-check": "tsc --noEmit",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:seed": "ts-node prisma/seed.ts",
+    "prisma:studio": "prisma studio",
+    "admin:create": "ts-node prisma/ensure-admin.ts",
+    "db:setup": "prisma migrate dev && ts-node prisma/ensure-admin.ts",
+    "db:clear": "ts-node prisma/clear-data.ts && ts-node prisma/ensure-admin.ts",
+    "db:push": "prisma db push",
+    "db:seed": "prisma db seed",
+    "db:reset": "prisma migrate reset --force"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.7.0",
+    "autoprefixer": "^10.4.16",
+    "bcryptjs": "^2.4.3",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.0.0",
+    "exceljs": "^4.4.0",
+    "iron-session": "^8.0.2",
+    "js-cookie": "^3.0.5",
+    "next": "^16.2.10",
+    "postcss": "^8.5.19",
+    "prisma": "^5.7.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-hot-toast": "^2.4.1",
+    "sharp": "^0.33.0",
+    "tailwindcss": "^3.4.0",
+    "typescript": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.2",
+    "@types/js-cookie": "^3.0.6",
+    "@types/node": "^20.10.0",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@typescript-eslint/eslint-plugin": "^8.63.0",
+    "@typescript-eslint/parser": "^8.63.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.2.10",
+    "prettier": "^3.1.0",
+    "ts-node": "^10.9.0"
+  },
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
+  },
+  "overrides": {
+    "postcss": "^8.5.19",
+    "uuid": "^11.1.1"
+  }
+}

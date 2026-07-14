@@ -1,0 +1,169 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String   @id @default(cuid())
+  nome              String
+  cognome           String
+  email             String   @unique
+  passwordHash      String
+  ruolo             String // ADMIN, CORRIERE
+  statoApprovazione String   @default("IN_ATTESA") // IN_ATTESA, APPROVATO, RIFIUTATO
+  attivo            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  ordiniCreati       Order[]             @relation("CreatedBy")
+  movimentiMagazzino InventoryMovement[]
+  consegneAssegnate  Order[]             @relation("AssignedCourier")
+  consegneCompletate Order[]             @relation("DeliveredBy")
+  speseCreate        Expense[]
+
+  @@index([email])
+  @@index([ruolo])
+  @@index([statoApprovazione])
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  brand          String
+  nome           String
+  categoria      String?
+  variante       String?
+  quantita       Int      @default(0)
+  unita          String // pezzo, confezione, set, ml, g, etc
+  quantitaMinima Int      @default(0)
+  sku            String?  @unique
+  prezzoAcquisto Decimal? @db.Decimal(10, 2)
+  prezzoVendita  Decimal? @db.Decimal(10, 2)
+  note           String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  orderItems         OrderItem[]
+  movimentiMagazzino InventoryMovement[]
+
+  @@unique([brand, nome, variante])
+  @@index([brand])
+  @@index([nome])
+  @@index([categoria])
+  @@index([sku])
+}
+
+model Order {
+  id               String    @id @default(cuid())
+  codiceEsterno    String?
+  nomeAcquirente   String
+  sitoVendita      String // Vinted, eBay, Instagram, Facebook, etc
+  altroSitoVendita String?
+  dataVendita      DateTime
+  tipoCorriere     String? // Poste, InPost, BRT, UPS, DHL, consegna a mano
+  courierId        String?
+  stato            String    @default("CREATO") // CREATO, ASSEGNATO, PRESO_IN_CARICO, IN_CONSEGNA, CONSEGNATO, ANNULLATO
+  etichettaPath    String?
+  note             String?
+  dataConsegna     DateTime?
+  consegnatoDaId   String?
+  noteConsegna     String?
+  createdById      String
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  // Relations
+  items              OrderItem[]
+  createdBy          User                @relation("CreatedBy", fields: [createdById], references: [id])
+  courier            User?               @relation("AssignedCourier", fields: [courierId], references: [id])
+  consegnatoDa       User?               @relation("DeliveredBy", fields: [consegnatoDaId], references: [id])
+  movimentiMagazzino InventoryMovement[]
+
+  @@index([courierId])
+  @@index([stato])
+  @@index([createdById])
+  @@index([consegnatoDaId])
+  @@index([dataVendita])
+  @@index([sitoVendita])
+}
+
+model OrderItem {
+  id                   String   @id @default(cuid())
+  orderId              String
+  productId            String
+  quantita             Int
+  nomeProdottoSnapshot String
+  brandSnapshot        String
+  varianteSnapshot     String?
+  prezzoAcquisto       Decimal? @db.Decimal(10, 2)
+  prezzoVendita        Decimal? @db.Decimal(10, 2)
+  createdAt            DateTime @default(now())
+
+  // Relations
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model InventoryMovement {
+  id                 String   @id @default(cuid())
+  productId          String
+  orderId            String?
+  userId             String
+  tipo               String // IMPORTAZIONE_EXCEL, AGGIUNTA_MANUALE, MODIFICA_MANUALE, VENDITA, MODIFICA_ORDINE, ANNULLAMENTO_ORDINE, RETTIFICA_INVENTARIO
+  quantitaPrecedente Int
+  variazione         Int
+  quantitaSuccessiva Int
+  note               String?
+  createdAt          DateTime @default(now())
+
+  // Relations
+  product Product @relation(fields: [productId], references: [id])
+  order   Order?  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  user    User    @relation(fields: [userId], references: [id])
+
+  @@index([productId])
+  @@index([orderId])
+  @@index([userId])
+  @@index([tipo])
+  @@index([createdAt])
+}
+
+model AdminLog {
+  id          String   @id @default(cuid())
+  userId      String
+  azione      String
+  descrizione String
+  tabella     String?
+  recordId    String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([azione])
+  @@index([createdAt])
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  nome        String
+  importo     Decimal  @db.Decimal(12, 2)
+  data        DateTime
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy User @relation(fields: [createdById], references: [id])
+
+  @@index([data])
+  @@index([createdById])
+}
